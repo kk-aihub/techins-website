@@ -1,6 +1,5 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import Lines from '@/components/Lines';
 import MagneticButton from '@/components/MagneticButton';
 import { useScrollReveal } from '@/lib/gsap';
 import { courses, coursesIntro, getCourse } from '@/lib/courses';
@@ -10,12 +9,12 @@ export function CoursesPage() {
   return (
     <div className="page-content courses-page" ref={ref}>
       <section className="page-hero courses-hero">
-        <p className="courses-eyebrow">{coursesIntro.label}</p>
-        <h1 data-lines><Lines lines={['Learning designed for real life,', <em key="e">not just certificates.</em>]} /></h1>
+        
+        <h1>Learning for <em>real life.</em></h1>
         <p className="page-hero-copy" data-reveal>{coursesIntro.description}</p>
-        <p className="courses-line" data-reveal>{coursesIntro.line}</p>
+        
       </section>
-      <section className="courses-grid-section">
+      <section className="courses-grid-section" aria-label="Explore courses">
         <div className="course-grid" data-stagger="up">
           {courses.map((c) => (
             <Link className="course-card" to={`/courses/${c.slug}`} key={c.slug}>
@@ -52,12 +51,12 @@ export function CourseDetailPage() {
       </section>
       <section className="course-body">
         <div className="course-panel" data-reveal><h2>Learning focus</h2><ul>{course.focus.map((f) => <li key={f}>{f}</li>)}</ul></div>
-        <div className="course-panel" data-reveal="right"><h2>Learner outcomes</h2><p className="course-panel__lead">By completing the programme, learners will be able to:</p><ul>{course.outcomes.map((o) => <li key={o}>{o}</li>)}</ul></div>
+        <div className="course-panel" data-reveal="right"><h2>Learner outcomes</h2><p className="course-panel__lead">The programme aims to help learners:</p><ul>{course.outcomes.map((o) => <li key={o}>{o}</li>)}</ul></div>
       </section>
       {course.journey && (
         <section className="course-journey" aria-label="Learning journey" data-reveal>
           <h2>Learning journey</h2>
-          <ol>{course.journey.map((j) => <li key={j}>{j}</li>)}</ol>
+          <ol className="course-journey__steps" data-stagger="up">{course.journey.map((j) => <li key={j}>{j}</li>)}</ol>
         </section>
       )}
       <section className="course-outcome" data-reveal>

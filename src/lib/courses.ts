@@ -6,7 +6,7 @@ export type Course = {
 export const coursesIntro = {
   label: 'TECHINS — COURSES',
   heading: 'Learning designed for real life, not just certificates.',
-  description: 'TECHINS courses are designed to develop knowledge, practical capability, critical thinking and future readiness through structured learning, application and real-world work.',
+  description: 'Build knowledge, practical capability, critical thinking and future readiness through structured learning and real-world application.',
   line: 'Explore a course. Build a capability. Create something useful.',
 };
 
@@ -15,6 +15,7 @@ export const courses: Course[] = [
     slug: 'lifewise', name: 'LIFEWISE', official: 'LIFEWISE — Life Competency Programme', tagline: 'Know life. Handle life. Build your life.',
     short: 'A practical learning programme that helps students develop the knowledge, judgement and everyday capabilities needed to handle real-life situations, responsibilities and decisions.',
     audience: 'School Students • College Students', cardAudience: 'School • College', levels: 'Basic • Advanced',
+    journey: ['Understand responsibilities', 'Evaluate choices', 'Practise everyday skills', 'Apply independently'],
     focus: ['Life and personal responsibility', 'Financial awareness', 'Safety and emergency awareness', 'Civic sense and citizenship', 'Communication and decision-making', 'Time and self-management', 'Digital responsibility', 'Real-world knowledge', 'Independent thinking', 'Future readiness'],
     outcomes: ['understand essential real-life concepts', 'make more informed everyday decisions', 'handle basic personal and practical responsibilities', 'recognise common safety and digital risks', 'understand basic financial and civic responsibilities', 'communicate and interact responsibly', 'manage time, priorities and personal responsibilities', 'connect knowledge with real-life situations', 'demonstrate greater independence in practical situations'],
     outcome: 'A more independent, responsible and life-ready learner.',
@@ -31,6 +32,7 @@ export const courses: Course[] = [
     slug: 'foundation-x', name: 'FOUNDATION X', official: 'FOUNDATION X — Real-World Learning Programme', tagline: 'From textbook concepts to real-world understanding.',
     short: 'A school-focused learning experience that connects classroom concepts with real-life objects, situations, systems and problems.',
     audience: 'School Students — Classes VI–IX', cardAudience: 'Classes VI–IX', levels: 'Basic • Advanced',
+    journey: ['Observe', 'Question', 'Connect concepts', 'Apply', 'Communicate'],
     focus: ['Real-life application of academic concepts', 'Observation', 'Questioning', 'Scientific thinking', 'Concept connection', 'Practical activities', 'Everyday systems', 'Cross-subject thinking', 'Problem identification', 'Future thinking'],
     outcomes: ['identify academic concepts in everyday situations', 'explain how classroom knowledge is applied in real life', 'observe familiar objects and systems scientifically', 'ask meaningful questions', 'connect concepts across subjects', 'apply classroom knowledge to practical situations', 'analyse familiar objects and systems from multiple perspectives', 'communicate observations and conclusions', 'develop curiosity beyond the textbook', 'recognise how knowledge can be used to understand real problems'],
     outcome: 'An applied learner who can see beyond the textbook.',

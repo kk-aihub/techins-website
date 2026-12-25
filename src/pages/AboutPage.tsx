@@ -1,54 +1,16 @@
 import Lines from '@/components/Lines';
-import { useScrollReveal, useGsapContext, gsap, whenStageClear } from '@/lib/gsap';
+import { useScrollReveal } from '@/lib/gsap';
+import { Compass, Target, ChevronDown } from 'lucide-react';
 import { founder } from '@/lib/data';
 import { CountUp } from '@/components/Counter';
 import { documentedWork, glanceStats, recognition, revenueNote } from '@/lib/content';
 
 export default function AboutPage() {
   const ref = useScrollReveal();
-  const introRef = useGsapContext((ctx) => {
-    const q = ctx.selector!;
-    const small = window.matchMedia('(max-width: 800px)').matches;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // These nodes used to fade in from opacity 0 on a paused timeline that waited
-    // for the intro curtain. That left the two boxes and the circular portrait
-    // blank after the curtain cleared. Keep them painted immediately; only a
-    // short settle runs once the stage is clear.
-    const visible = q('.about-intro__visual, .about-intro__box, .about-intro__box-bg, .about-intro__portrait-bg, .about-intro__img, .about-intro__heading, .about-intro__statement');
-    gsap.set(visible, { opacity: 1 });
-
-    const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
-    if (!reduced) {
-      tl.fromTo(
-        q('.about-intro__visual, .about-intro__box'),
-        { y: small ? 8 : 12 },
-        { y: 0, duration: 0.35, clearProps: 'transform' },
-        0
-      );
-    }
-
-    const cancel = whenStageClear(() => {
-      if (!reduced) tl.play();
-    });
-    gsap.fromTo(
-      q('.philosophy-line'),
-      { opacity: 0, y: 26 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        stagger: 0.16,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: q('.about-philosophy__lines')[0], start: 'top 85%', once: true },
-      }
-    );
-    return cancel;
-  }, []);
 
   return (
     <div className="page-content about-page" ref={ref}>
-      <section className="about-intro" ref={introRef}>
+      <section className="about-intro about-intro--refined">
         <div className="about-intro__grid">
           {/* Left Column: Why TECHINS exists Rectangular Box */}
           <article className="about-intro__box about-intro__box--why">
@@ -58,7 +20,7 @@ export default function AboutPage() {
                 Why <span className="wordmark wordmark--display">TECHINS</span> exists
               </h1>
               <p className="about-intro__statement">
-                <strong>TECHINS brings education, research, technology and innovation into one connected ecosystem.</strong>
+                <strong>Learning should lead to understanding, practical application and meaningful contribution.</strong>
               </p>
             </div>
           </article>
@@ -88,7 +50,7 @@ export default function AboutPage() {
                 Who we are
               </h2>
               <p className="about-intro__statement">
-                <strong>TECHINS is an organisation focused on developing knowledge, capabilities and practical solutions through education, research, technology and innovation.</strong>
+                <strong>TECHINS connects education, research, technology and innovation to develop capable people and practical solutions.</strong>
               </p>
             </div>
           </article>
@@ -96,22 +58,22 @@ export default function AboutPage() {
       </section>
 
       <section className="about-block about-philosophy">
-        <div className="about-philosophy__lines">
-          <p className="philosophy-line">Learn deeply.</p>
-          <p className="philosophy-line">Question deliberately.</p>
-          <p className="philosophy-line"><em>Build deliberately.</em></p>
+        <div className="about-philosophy__lines" data-stagger="up">
+          <p className="philosophy-line">Understand deeply.</p>
+          <p className="philosophy-line">Question with purpose.</p>
+          <p className="philosophy-line"><em>Build something useful.</em></p>
         </div>
       </section>
 
       <section className="about-block about-vm">
         <div className="vm-grid" data-stagger="sides">
           <article className="vm-card vm-card--vision">
-            <h3>Our Vision</h3>
-            <p>To build an ecosystem where learning, research, technology and innovation work together to develop capable people and useful solutions.</p>
+            <Compass className="vm-card__icon" size={30} aria-hidden="true" /><h2>Our Vision</h2>
+            <p>A connected ecosystem where learning and innovation develop capable people and useful solutions.</p>
           </article>
           <article className="vm-card vm-card--mission">
-            <h3>Our Mission</h3>
-            <p>To create practical opportunities for people to learn, investigate, build and contribute through education, research, technology and innovation.</p>
+            <Target className="vm-card__icon" size={30} aria-hidden="true" /><h2>Our Mission</h2>
+            <p>Create practical opportunities for people to learn, investigate, build and contribute.</p>
           </article>
         </div>
       </section>
@@ -148,8 +110,12 @@ export default function AboutPage() {
               <p className="founder-title">{founder.title}</p>
               <p className="founder-descriptor">{founder.descriptor}</p>
             </div>
-            <div className="founder-bio" data-stagger="up">
-              {founder.bio.map((p) => <p key={p}>{p}</p>)}
+            <div className="founder-bio">
+              <p>{founder.bio[0]}</p>
+              <details className="disclosure-card founder-more">
+                <summary>More about the founder <ChevronDown size={18} aria-hidden="true" /></summary>
+                <div className="disclosure-body">{founder.bio.slice(1).map((p) => <p key={p}>{p}</p>)}</div>
+              </details>
             </div>
           </div>
         </div>
@@ -164,16 +130,16 @@ export default function AboutPage() {
         <div className="focus-areas__header" data-reveal="up">
           <h2 className="page-h2 focus-areas__title" data-lines><Lines lines={[<>Focus <em>Areas.</em></>]} /></h2>
           <p className="focus-areas__intro">
-            Strategic domains and core initiatives driving multidisciplinary innovation, research translation, and practical capability development across the TECHINS ecosystem.
+            Explore the areas that guide our work.
           </p>
         </div>
 
-        <div className="focus-grid" data-stagger="sides">
+        <div className="focus-grid focus-grid--refined">
           {founder.focusAreas.map((f) => (
-            <article className="focus-card" key={f.title}>
-              <h4>{f.title}</h4>
-              <p>{f.text}</p>
-            </article>
+            <details className="focus-card disclosure-card" key={f.title}>
+              <summary><h3>{f.title}</h3><ChevronDown size={19} aria-hidden="true" /></summary>
+              <div className="disclosure-body"><p>{f.text}</p></div>
+            </details>
           ))}
         </div>
       </section>
@@ -193,7 +159,7 @@ export default function AboutPage() {
             <ul>{documentedWork.map((w) => <li key={w}>{w}</li>)}</ul>
           </div>
           <div className="ach-recognition">
-            <h3 data-reveal>Selected Recognition</h3>
+            <h3 data-reveal>Selected project recognition</h3>
             <ol className="recog-list" data-stagger="sides">
               {recognition.map((r) => (
                 <li className="recog" key={r.title}><strong>{r.title}</strong><span>{r.detail}</span></li>

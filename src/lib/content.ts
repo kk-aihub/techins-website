@@ -18,7 +18,7 @@ export const glanceStats: Stat[] = [
 ];
 export const revenueNote = '₹25,000+ in documented revenue generated through project and internship initiatives.';
 
-export const documentedWork = ['TECHINS Digital Ecosystem / App', 'KABADI-X technology platform', 'SAAID technology architecture', 'Workshops', 'Technical events', 'Innovation programs', 'Collaborations', 'Student engagement', 'Community building'];
+export const documentedWork = ['TECHINS Digital Ecosystem / App', 'KABADI-X technology platform', 'SAAID technology architecture', 'Workshops', 'Technical events', 'Innovation programs', 'Collaborations', 'Student engagement', 'Community building', 'Fabriquathon 2K26 — associate sponsorship'];
 
 export const recognition: { title: string; detail: string }[] = [
   { title: 'NCSC State Winner', detail: 'DESOLENATOR — Solar-powered water purification' },

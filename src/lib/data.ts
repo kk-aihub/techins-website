@@ -152,7 +152,7 @@ export const sectors: Sector[] = [
   {
     id: 'edutins',
     code: 'EDUTINS',
-    title: 'Education and Human Development',
+    title: 'Education & Human Development',
     cardCopy: 'Creating learning experiences that develop knowledge, skills and capability.',
     icon: BookOpen,
     tone: 'blue',
@@ -293,9 +293,9 @@ export const legalLinks: { label: string; to: string }[] = [
 export const founder = {
   name: 'Siva K K',
   title: 'Founder and CEO, TECHINS',
-  descriptor: 'Innovation Ecosystem Builder • Systems Thinker • Engineering and Technology Innovator',
+  descriptor: 'Innovation ecosystem builder · Systems thinker',
   bio: [
-    'Siva K K is the Founder and CEO of TECHINS, an organisation working across education, research, technology and innovation. An Electronics and Instrumentation Engineering undergraduate, he is focused on connecting learning with practical application through student development, innovation projects, research-oriented activities and technology-driven initiatives.',
+    'Siva K K is an Electronics and Instrumentation Engineering undergraduate and Founder & CEO of TECHINS. He focuses on connecting learning with practical application through student development, innovation projects, research and technology.',
     'His work spans innovation ecosystem building, IoT and embedded systems, smart automation, renewable-energy concepts, technical project development, student communities and program execution. Through TECHINS, he is developing an ecosystem where students and collaborators can learn, question, build and contribute through real-world projects, research and innovation.',
     'His approach is centred on practical learning, systems thinking, experimentation, collaboration and responsible innovation.',
   ],
