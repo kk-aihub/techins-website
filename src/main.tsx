@@ -10,6 +10,7 @@ import './styles/cinematic-intro.css';
 import './styles/cursor.css';
 import './styles/idea-cycle.css';
 import './styles/responsive.css';
+import './styles/refinement.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

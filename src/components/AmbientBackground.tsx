@@ -15,7 +15,7 @@ export default function AmbientBackground({ theme }: { theme: 'light' | 'dark' }
     if (!canvas || theme !== 'dark') return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 1023px), (pointer: coarse)').matches;
     let w = 0, h = 0, raf = 0, pts: P[] = [];
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -45,8 +45,10 @@ export default function AmbientBackground({ theme }: { theme: 'light' | 'dark' }
     };
     resize();
     window.addEventListener('resize', resize);
-    if (!reduce) raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
+    const sync = () => { cancelAnimationFrame(raf); if (!reduce && !document.hidden) raf = requestAnimationFrame(tick); };
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); document.removeEventListener('visibilitychange', sync); };
   }, [theme]);
 
   return (

@@ -19,14 +19,14 @@ export default function ProcessFlow({ steps, dark = false, label, numbered = tru
     const mm = gsap.matchMedia();
 
     const build = (vertical: boolean) => {
-      gsap.set(items, { opacity: 0.32 });
+      gsap.set(items, { opacity: 1 });
       gsap.set(beam, vertical ? { scaleY: 0, scaleX: 1, transformOrigin: 'top center' } : { scaleX: 0, scaleY: 1, transformOrigin: 'left center' });
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: root, start: 'top 82%', end: vertical ? 'bottom 60%' : 'bottom 50%', scrub: 0.6 },
+        scrollTrigger: { trigger: root, start: 'top 85%', once: true },
       });
-      tl.to(beam, vertical ? { scaleY: 1, ease: 'none', duration: items.length } : { scaleX: 1, ease: 'none', duration: items.length }, 0);
+      tl.to(beam, vertical ? { scaleY: 1, ease: 'power2.out', duration: 0.65 } : { scaleX: 1, ease: 'none', duration: items.length }, 0);
       items.forEach((item, i) => {
-        tl.to(item, { opacity: 1, duration: 0.5, ease: 'power2.out' }, i + 0.15);
+        tl.to(item, { opacity: 1, duration: 0.5, ease: 'power2.out' }, i * 0.08 + 0.1);
         tl.fromTo(item.querySelector('.flow__mark'), { scale: 0.6 }, { scale: 1, duration: 0.5, ease: 'back.out(2)' }, i + 0.15);
       });
     };

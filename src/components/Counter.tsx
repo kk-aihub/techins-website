@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Stat } from '@/lib/content';
 
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = (s: Stat, n: number) => `${s.prefix ?? ''}${Math.round(n)}${s.suffix ?? ''}`;
 
 /** Counts 0 → final once, when scrolled into view (fast ease-out), then stops. Final value is the SSR/no-JS/reduced-motion value. */
-export function CountUp({ stat, duration = 2000 }: { stat: Stat; duration?: number }) {
+export function CountUp({ stat, duration = 850 }: { stat: Stat; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [n, setN] = useState(() => (stat.text || reduced() || !('IntersectionObserver' in window) ? stat.value : 0));
   useEffect(() => {

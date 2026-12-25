@@ -55,6 +55,9 @@ const fromFor = (mode: string | null) => {
 export function useScrollReveal(deps: unknown[] = []) {
   return useGsapContext((ctx) => {
     const q = ctx.selector!;
+    const compact = window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches;
+    const from = (mode: string | null) => compact ? { y: 10 } : fromFor(mode);
+    const duration = compact ? 0.32 : 0.56;
 
     q('[data-reveal]').forEach((el: Element) => {
       const mode = el.getAttribute('data-reveal');
@@ -62,7 +65,7 @@ export function useScrollReveal(deps: unknown[] = []) {
 
       // Real photos get a restrained lift + micro-zoom rather than a dramatic mask wipe.
       // This keeps the image visible, premium and responsive while still giving it motion.
-      if (mode === 'photo') {
+      if (mode === 'photo' && !compact) {
         const image = el.querySelector('img');
         if (image) gsap.set(image, { scale: 1.035, willChange: 'transform' });
         gsap.fromTo(el, { opacity: 0, y: 24, scale: 0.985 }, {
@@ -78,15 +81,15 @@ export function useScrollReveal(deps: unknown[] = []) {
         return;
       }
 
-      if (mode === 'mask') {
+      if (mode === 'mask' && !compact) {
         gsap.fromTo(el, { clipPath: 'inset(0 0 100% 0)', y: 28 }, {
           clipPath: 'inset(0 0 0% 0)', y: 0, duration: 1.05, ease: 'power4.out',
           scrollTrigger: trigger,
         });
         return;
       }
-      gsap.fromTo(el, { opacity: 0, ...fromFor(mode) }, {
-        opacity: 1, x: 0, y: 0, scale: 1, duration: 0.95, ease: 'power4.out', clearProps: 'transform',
+      gsap.fromTo(el, { opacity: 0, ...from(mode) }, {
+        opacity: 1, x: 0, y: 0, scale: 1, duration, ease: 'power4.out', clearProps: 'transform',
         scrollTrigger: trigger,
         onComplete: () => {
           el.classList.add('is-revealed');
@@ -99,10 +102,10 @@ export function useScrollReveal(deps: unknown[] = []) {
       const kids = Array.from(group.children);
       if (!kids.length) return;
       kids.forEach((kid, i) => {
-        const from = mode === 'sides' ? { x: i % 2 === 0 ? -48 : 48, y: 16 } : fromFor(mode);
-        gsap.fromTo(kid, { opacity: 0, ...from }, {
-          opacity: 1, x: 0, y: 0, scale: 1, duration: 0.85, ease: 'power3.out', clearProps: 'transform',
-          delay: Math.min(i, 6) * 0.08,
+        const start = compact ? { y: 10 } : mode === 'sides' ? { x: i % 2 === 0 ? -16 : 16, y: 12 } : from(mode);
+        gsap.fromTo(kid, { opacity: 0, ...start }, {
+          opacity: 1, x: 0, y: 0, scale: 1, duration, ease: 'power3.out', clearProps: 'transform',
+          delay: Math.min(i, 4) * 0.045,
           scrollTrigger: { trigger: group, start: 'top 86%', once: true },
         });
       });
@@ -110,8 +113,9 @@ export function useScrollReveal(deps: unknown[] = []) {
 
     q('[data-lines]').forEach((block: Element) => {
       const inner = block.querySelectorAll('.mask-line__inner');
-      gsap.fromTo(inner, { yPercent: 115 }, {
-        yPercent: 0, duration: 1.05, ease: 'power4.out', stagger: 0.11,
+      if (compact) return;
+      gsap.fromTo(inner, { yPercent: 60 }, {
+        yPercent: 0, duration: 0.55, ease: 'power4.out', stagger: 0.06,
         scrollTrigger: { trigger: block, start: 'top 90%', once: true },
       });
     });

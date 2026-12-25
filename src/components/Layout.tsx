@@ -1,23 +1,19 @@
 import TechinsMark from '@/components/TechinsMark';
-import CinematicIntro from '@/components/CinematicIntro';
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from '@/lib/theme';
 import AmbientBackground from '@/components/AmbientBackground';
-import { navItems, footerColumns, legalLinks, CONTACT_EMAIL, WEBSITE, BRAND_LINE } from '@/lib/data';
-import { useScrollProgress, useScrolled, usePageTop, jumpScroll } from '@/lib/hooks';
-
-const INTRO_KEY = 'techins-intro-seen';
+import { navItems, footerColumns, legalLinks, CONTACT_EMAIL, WEBSITE, BRAND_LINE, sectors } from '@/lib/data';
+import { useScrollProgress, useScrolled, usePageTop } from '@/lib/hooks';
 
 export default function Layout() {
-  const [introVisible, setIntroVisible] = useState(() => {
-    try { return sessionStorage.getItem(INTRO_KEY) !== '1'; } catch { return true; }
-  });
+  const [ecosystemOpen, setEcosystemOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [routeChanging, setRouteChanging] = useState(false);
   const location = useLocation();
-  const firstRender = useRef(true);
+  const previousPath = useRef(location.pathname);
+  const ecosystemRef = useRef<HTMLDivElement>(null);
+  const ecosystemButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const scrollProgress = useScrollProgress();
@@ -25,30 +21,35 @@ export default function Layout() {
   const { theme, toggle } = useTheme();
   usePageTop();
 
-  const closeIntro = () => {
-    try { sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* storage unavailable */ }
-    setIntroVisible(false);
-  };
-
-  // Page transition curtain + scroll reset (skipped on first load, which has the intro)
   useEffect(() => {
     setMenuOpen(false);
-    if (firstRender.current) { firstRender.current = false; return; }
-    // Always scroll the destination page to the top on any route change.
-    // usePageTop (in hooks.ts) handles the same via useLayoutEffect, but this
-    // belt-and-suspenders call ensures it wins even if the browser's own scroll
-    // restoration fires after the layout effect on early navigations.
-    if (!location.hash) {
-      jumpScroll(0);
-    }
-    setRouteChanging(true);
-    const timer = window.setTimeout(() => setRouteChanging(false), 760);
-    return () => window.clearTimeout(timer);
+    setEcosystemOpen(false);
   }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    if (!ecosystemOpen) return;
+    const outside = (e: PointerEvent) => {
+      if (!ecosystemRef.current?.contains(e.target as Node)) setEcosystemOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setEcosystemOpen(false); ecosystemButtonRef.current?.focus(); }
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
+  }, [ecosystemOpen]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const close = () => { if (desktop.matches) setMenuOpen(false); else setEcosystemOpen(false); };
+    desktop.addEventListener('change', close);
+    return () => desktop.removeEventListener('change', close);
+  }, []);
 
   // Mobile menu: scroll lock, Escape, focus containment
   useEffect(() => {
     if (!menuOpen) return;
+    const priorOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { setMenuOpen(false); toggleRef.current?.focus(); return; }
@@ -60,7 +61,7 @@ export default function Layout() {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); };
+    return () => { document.body.style.overflow = priorOverflow; document.removeEventListener('keydown', onKey); };
   }, [menuOpen]);
 
   // Keep canonical URL accurate for each route without changing document.title logic
@@ -78,38 +79,49 @@ export default function Layout() {
 
   // Move focus to the page on navigation for keyboard / screen-reader users
   useEffect(() => {
-    if (firstRender.current) return;
+    if (previousPath.current === location.pathname) return;
+    previousPath.current = location.pathname;
     document.getElementById('main')?.focus({ preventScroll: true });
   }, [location.pathname]);
 
   const isHome = location.pathname === '/';
-  const isActive = (path: string) => (path === '/' ? isHome : location.pathname === path);
+  const isSector = sectors.some((sector) => location.pathname === '/' + sector.id);
+  const isActive = (path: string) => path === '/courses'
+    ? location.pathname === path || location.pathname.startsWith(path + '/')
+    : location.pathname === path;
+  const primaryNav = navItems.filter((item) => !sectors.some((sector) => item.path === '/' + sector.id));
 
   return (
     <div className="site-shell">
       <AmbientBackground theme={theme} />
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="scroll-progress" style={{ width: `${scrollProgress}%` }} aria-hidden="true" />
-      {introVisible && <CinematicIntro onDone={closeIntro} />}
-      {routeChanging && (
-        <div className="route-wipe" aria-hidden="true">
-          <span />
-          <TechinsMark className="route-wipe__logo" alt="" />
-        </div>
-      )}
-
       <header className={`site-nav ${scrolled || !isHome ? 'site-nav--scrolled' : ''}`}>
         <Link to="/" className="brand-lockup" aria-label="TECHINS home">
           <TechinsMark alt="TECHINS" />
         </Link>
         <nav className="desktop-nav" aria-label="Primary navigation">
-          {navItems.map((item) => (
-            <NavLink key={item.path} to={item.path} end className={`nav-link ${isActive(item.path) ? 'nav-link--active' : ''} ${item.cta ? 'nav-link--cta' : ''}`} aria-current={isActive(item.path) ? 'page' : undefined}>
-              {item.label}
-            </NavLink>
+          {primaryNav.map((item) => (
+            <div key={item.path} className="primary-nav-item">
+              {item.path === '/courses' && (
+                <div className="ecosystem-menu" ref={ecosystemRef} onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget)) setEcosystemOpen(false);
+                }}>
+                  <button ref={ecosystemButtonRef} type="button" className={`nav-link ecosystem-trigger ${isSector ? 'nav-link--active' : ''}`} aria-expanded={ecosystemOpen} aria-controls="ecosystem-links" onClick={() => setEcosystemOpen((open) => !open)}>
+                    Ecosystem <ChevronDown size={14} aria-hidden="true" />
+                  </button>
+                  {ecosystemOpen && <div id="ecosystem-links" className="ecosystem-links">
+                    {sectors.map((sector) => <Link key={sector.id} to={`/${sector.id}`} aria-current={location.pathname === '/' + sector.id ? 'page' : undefined} onClick={() => setEcosystemOpen(false)}>
+                      <strong>{sector.code}</strong><span>{sector.title}</span>
+                    </Link>)}
+                  </div>}
+                </div>
+              )}
+              <Link to={item.path} className={`nav-link ${isActive(item.path) ? 'nav-link--active' : ''} ${item.cta ? 'nav-link--cta' : ''}`} aria-current={isActive(item.path) ? 'page' : undefined}>{item.label}</Link>
+            </div>
           ))}
         </nav>
-        <button className="theme-toggle" onClick={toggle} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title={theme === 'dark' ? 'Light theme' : 'Dark theme'}>
+        <button className="theme-toggle" onClick={toggle} aria-pressed={theme === 'dark'} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title={theme === 'dark' ? 'Light theme' : 'Dark theme'}>
           {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
         </button>
         <button ref={toggleRef} className="menu-toggle" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-menu">
@@ -117,16 +129,15 @@ export default function Layout() {
         </button>
       </header>
 
-      <div id="mobile-menu" ref={menuRef} className={`mobile-menu ${menuOpen ? 'mobile-menu--open' : ''}`}>
+      <div id="mobile-menu" aria-hidden={!menuOpen} ref={menuRef} className={`mobile-menu ${menuOpen ? 'mobile-menu--open' : ''}`}>
         <nav className="mobile-menu__inner" aria-label="Mobile navigation">
-          <div className="mobile-menu__meta"><span className="wordmark">TECHINS</span> / Explore the ecosystem</div>
-          {navItems.map((item, i) => (
+          {navItems.map((item) => (
             <Link
               key={item.path}
               to={item.path}
               className="mobile-menu-link"
               onClick={() => setMenuOpen(false)}
-              style={{ transitionDelay: menuOpen ? `${i * 40}ms` : '0ms' }}
+              style={{ transitionDelay: '0ms' }}
               tabIndex={menuOpen ? 0 : -1}
               aria-current={isActive(item.path) ? 'page' : undefined}
             >
