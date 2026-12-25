@@ -1,7 +1,7 @@
 import { CONTACT_EMAIL, enquiryTypes } from '@/lib/data';
 
 /**
- * Shared transport for every enquiry form (generic contact form + all four audience-specific forms).
+ * Shared transport for every enquiry form (generic contact form + audience and role-specific forms).
  *
  * Submits JSON to Google Apps Script (VITE_CONTACT_ENDPOINT), which validates the request,
  * saves any attachment to Drive, appends a row to the Sheet, and sends email notification.
@@ -26,6 +26,8 @@ export type Payload = {
   subject: string;
   message: string;
   company_fax?: string;
+  consent?: boolean;
+  request_id?: string;
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -53,6 +55,20 @@ export function checkAttachment(file: File | null): string {
   return '';
 }
 
+/** Retain a random receipt key only for a retry of the same payload during this form session. */
+export function createSubmissionKey() {
+  let lastSignature = '';
+  let lastId = '';
+  return (payload: Payload, file: File | null): string => {
+    const signature = JSON.stringify([payload, file ? [file.name, file.size, file.lastModified] : null]);
+    if (signature !== lastSignature || !lastId) {
+      lastId = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
+      lastSignature = signature;
+    }
+    return lastId;
+  };
+}
+
 // ─── Main submission entry point ─────────────────────────────────────────────
 
 /**
@@ -65,6 +81,7 @@ export async function sendEnquiry(
   payload: Payload,
   file: File | null,
 ): Promise<void> {
+  if (!ENDPOINT) throw new Error('Online submission is not configured. Open an email draft instead.');
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 90_000);
   try {
@@ -90,12 +107,13 @@ export async function sendEnquiry(
       !/fetch|network|json|abort|unexpected/i.test(err.message)
         ? err.message
         : '';
-    throw new Error(msg);
+    throw new Error(msg || 'We could not confirm receipt. Retry the same enquiry or email TECHINS directly.');
   } finally {
     window.clearTimeout(timer);
   }
 }
 
 export function openMailFallback(payload: Payload): void {
-  window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(payload.message)}`;
+  const body = ['Name: ' + payload.name, 'Email: ' + payload.email, 'Phone: ' + (payload.phone || '-'), 'Organisation: ' + (payload.organisation || '-'), 'Enquiry: ' + payload.enquiryType, 'Consent to be contacted: ' + (payload.consent ? 'Yes' : 'Not specified'), '', payload.message].join('\n');
+  window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(body)}`;
 }

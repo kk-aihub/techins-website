@@ -154,3 +154,36 @@
   .disclosure-card summary > svg { transition: none; }
   .disclosure-card[open] > .disclosure-body, .sector-focus-map, .about-intro--refined .about-intro__visual { animation: none !important; }
 }
+
+/* Phase 3: participation and contact */
+.join-page--refined .join-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(14px,2.2vw,26px); align-items: stretch; }
+.join-page--refined .join-card { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 12px; padding: clamp(20px,2.9vw,34px); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--text); }
+.join-card__icon { color: var(--accent); }
+.join-page--refined .join-card h2 { color: var(--text); font-size: clamp(21px,2vw,28px); line-height: 1.2; margin: 0; }
+.join-page--refined .join-card p { line-height: 1.5; margin: 0; color: var(--muted); font-size: 16px; }
+.join-page--refined .join-card__note { font-size: 13px !important; line-height: 1.45; color: var(--text) !important; padding: 9px 12px; background: rgba(var(--accent-rgb),.08); border-radius: 8px; }
+.join-card__action { display: inline-flex; gap: 8px; align-items: center; margin-top: auto; padding: 10px 0; font-weight: 700; font-size: 15px; color: var(--text); text-decoration: underline; text-underline-offset: 4px; min-height: 44px; }
+.contact-hero--refined { position: relative; isolation: isolate; color: var(--text); }
+.contact-hero--refined h1 { color: var(--text); position: relative; z-index: 1; }
+.contact-hero--refined .page-hero-copy { position: relative; z-index: 1; }
+.contact-hero--refined .contact-hero__robot { opacity: .12; filter: none; pointer-events: none; }
+.contact-info,.contact-form-wrap { min-width: 0; }
+.contact-info a { overflow-wrap: anywhere; }
+.contact-resources { display: grid; gap: 9px; margin-top: 28px; }
+.contact-resources h3 { margin: 0 0 4px; font-size: 18px; }
+.contact-resources a { color: var(--text); text-underline-offset: 4px; padding: 6px 0; }
+.contact-form-wrap :is(input,select,textarea) { max-width: 100%; min-width: 0; }
+.contact-form-wrap .portal-section { min-inline-size: 0; }
+.contact-form-wrap :is(.field-row,.portal-grid) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.contact-form-wrap .consent { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.5; }
+.contact-form-wrap .consent input { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 3px; }
+.contact-form-wrap .form-status { min-width: 0; overflow-wrap: anywhere; }
+.contact-form-wrap .portal-form__head .back-link { display: inline-block; margin-bottom: 12px; }
+.contact-form-wrap .form-success { animation: ref-details .22s var(--ref-ease) both; }
+@media (max-width: 1023px) { .join-page--refined .join-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 600px) {
+  .join-page--refined .join-grid, .contact-form-wrap :is(.field-row,.portal-grid) { grid-template-columns: minmax(0,1fr); }
+  .contact-form-wrap .pf--wide { grid-column: 1; }
+  .contact-form-wrap .form-actions button,.contact-form-wrap .portal-actions button { width: 100%; min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .contact-form-wrap .form-success { animation: none; } }

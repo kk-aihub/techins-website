@@ -2,10 +2,13 @@ import type { AudienceId } from '@/lib/data';
 
 export type FieldType = 'text' | 'email' | 'tel' | 'url' | 'textarea' | 'select' | 'radio' | 'checks';
 export type Field = { name: string; label: string; type: FieldType; required?: boolean; options?: string[]; wide?: boolean };
+export type ParticipationId = 'students' | 'internships' | 'campus-ambassador' | 'contributors' | 'careers' | 'research-collaboration';
 export type FormSpec = {
-  audience: AudienceId; title: string; intro: string; submit: string; success: string; enquiry: string; categoryLabel: string;
+  audience: AudienceId | ParticipationId; title: string; intro: string; submit: string; success: string; enquiry: string; categoryLabel: string;
   keys: { name: string; email: string; phone: string; org: string };
   sections: { title: string; fields: Field[] }[];
+  allowAttachment?: boolean;
+  participation?: boolean;
 };
 
 const t = (name: string, label: string, required = false, wide = false): Field => ({ name, label, type: 'text', required, wide });
@@ -67,3 +70,42 @@ export const inquiryForms: Record<AudienceId, FormSpec> = {
     ],
   },
 };
+
+/** Join forms use distinct schemas; no implied admission, vacancy, or internship opening. */
+const contactFields = () => [t('fullName', 'Full name', true), em('email', 'Email address', true)];
+const participationSpec = (id: ParticipationId, title: string, intro: string, enquiry: string, categoryLabel: string, fields: Field[]): FormSpec => ({
+  audience: id, title, intro, enquiry, categoryLabel, participation: true, allowAttachment: false,
+  submit: 'Submit interest',
+  success: 'Your expression of interest has been recorded. TECHINS will review it and contact you if a suitable opportunity is available. This is not confirmation of selection.',
+  keys: { name: 'fullName', email: 'email', phone: 'phone', org: 'institution' },
+  sections: [{ title: 'Contact details', fields: contactFields() }, { title: 'Your interests', fields }],
+});
+const interestAreas = ['Education', 'Research', 'Technology', 'Innovation', 'Not sure yet'];
+export const participationForms: Record<ParticipationId, FormSpec> = {
+  students: participationSpec('students', 'Student opportunities', 'Tell us which learning or project opportunities interest you. If you are under 18, ask your parent or guardian to submit using their own name and email; do not enter a child’s personal details.', 'student', 'Students', [
+    select('interest', 'Area of interest', interestAreas, true),
+    select('programme', 'Preferred opportunity', ['Courses', 'Workshops', 'Projects', 'Research', 'Internships', 'Exploring opportunities'], true),
+    t('institution', 'Institution (adult applicants only; optional)'),
+    t('classYear', 'Current academic level (adult applicants only; optional)'),
+    area('goals', 'What would you like to learn or build?', true),
+  ]),
+  internships: participationSpec('internships', 'Internship interest', 'Internship applications are not currently open. Register your interest in future opportunities.', 'internship', 'Internships', [
+    t('institution', 'Institution (optional)'), select('interest', 'Preferred area', interestAreas, true), area('skills', 'Skills or project experience (optional)'), url('portfolio', 'Portfolio / project link (optional)'),
+  ]),
+  'campus-ambassador': participationSpec('campus-ambassador', 'Campus ambassador interest', 'Tell us about your campus and why you would like to represent TECHINS.', 'campus-ambassador', 'Campus Ambassador', [
+    t('institution', 'College / university', true), t('year', 'Current year of study', true), area('motivation', 'Why would you like to become a campus ambassador?', true), area('experience', 'Relevant community or leadership experience (optional)'),
+  ]),
+  contributors: participationSpec('contributors', 'Contributor interest', 'Share how you would like to contribute your knowledge, skills or time.', 'contributor', 'Contributors', [
+    select('interest', 'Area of contribution', interestAreas, true), area('skills', 'Skills or experience', true), area('contribution', 'How would you like to contribute?', true), url('portfolio', 'Portfolio or work link (optional)'),
+  ]),
+  careers: participationSpec('careers', 'Career interest', 'Share your experience and the type of role you are interested in. This is an expression of interest, not an application to a confirmed vacancy.', 'careers', 'Careers', [
+    t('role', 'Role or skill area', true), area('experience', 'Relevant experience or skills', true), url('portfolio', 'Portfolio / professional profile (optional)'),
+  ]),
+  'research-collaboration': participationSpec('research-collaboration', 'Research collaboration', 'Tell us about the research question or collaboration you would like to explore.', 'research', 'Research Collaboration', [
+    t('institution', 'Organisation / institution (optional)'), t('area', 'Research area', true), area('proposal', 'Brief research or collaboration proposal', true), url('workLink', 'Relevant publication or project link (optional)'),
+  ]),
+};
+export function getParticipationForm(id: string | null): FormSpec | null {
+  return id && Object.prototype.hasOwnProperty.call(participationForms, id)
+    ? participationForms[id as ParticipationId] : null;
+}

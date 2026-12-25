@@ -244,12 +244,12 @@ export type AudienceId = 'students' | 'schools' | 'researchers' | 'organisations
 
 
 export const joinOptions: { id: string; title: string; text: string; cta: string; to: string; note?: string }[] = [
-  { id: 'students', title: 'Students', text: 'Participate in development programs, projects, research and learning opportunities.', cta: 'Explore Student Opportunities', to: '/contact?enquiry=student&subject=Student%20Opportunities' },
-  { id: 'internships', title: 'Internships', text: 'Work on suitable TECHINS projects and develop practical experience.', cta: 'View Internship Opportunities', to: '/contact?enquiry=internship&subject=Internship', note: 'No internship applications are currently open. Check back for upcoming opportunities.' },
-  { id: 'campus-ambassador', title: 'Campus Ambassador', text: 'Represent TECHINS within your campus and contribute to student engagement and initiatives.', cta: 'Learn About the Program', to: '/contact?enquiry=internship&subject=Campus%20Ambassador' },
-  { id: 'contributors', title: 'Contributors', text: 'Contribute your skills, knowledge, time or experience to suitable TECHINS work.', cta: 'Become a Contributor', to: '/contact?enquiry=other&subject=Contributor' },
-  { id: 'careers', title: 'Careers', text: 'Explore professional opportunities with TECHINS as positions become available.', cta: 'View Open Positions', to: '/contact?enquiry=internship&subject=Careers' },
-  { id: 'research-collaboration', title: 'Research Collaboration', text: 'Researchers and professionals can collaborate with TECHINS on suitable research and knowledge projects.', cta: 'Explore Collaboration', to: '/contact?enquiry=research&subject=Research%20Collaboration' },
+  { id: 'students', title: 'Students', text: 'Participate in development programs, projects, research and learning opportunities.', cta: 'Register interest', to: '/contact?participation=students' },
+  { id: 'internships', title: 'Internships', text: 'Work on suitable TECHINS projects and develop practical experience.', cta: 'Register interest', to: '/contact?participation=internships', note: 'No internship applications are currently open. Check back for upcoming opportunities.' },
+  { id: 'campus-ambassador', title: 'Campus Ambassador', text: 'Represent TECHINS within your campus and contribute to student engagement and initiatives.', cta: 'Register interest', to: '/contact?participation=campus-ambassador' },
+  { id: 'contributors', title: 'Contributors', text: 'Contribute your skills, knowledge, time or experience to suitable TECHINS work.', cta: 'Register interest', to: '/contact?participation=contributors' },
+  { id: 'careers', title: 'Careers', text: 'Explore professional opportunities with TECHINS as positions become available.', cta: 'Register interest', to: '/contact?participation=careers', note: 'Share your interest in future roles; no current vacancy is implied.' },
+  { id: 'research-collaboration', title: 'Research Collaboration', text: 'Researchers and professionals can collaborate with TECHINS on suitable research and knowledge projects.', cta: 'Propose collaboration', to: '/contact?participation=research-collaboration' },
 ];
 
 export const enquiryTypes: { value: string; label: string }[] = [
@@ -258,6 +258,9 @@ export const enquiryTypes: { value: string; label: string }[] = [
   { value: 'research', label: 'Research Collaboration' },
   { value: 'student', label: 'Student / Program Enquiry' },
   { value: 'internship', label: 'Internship / Opportunity' },
+  { value: 'campus-ambassador', label: 'Campus Ambassador' },
+  { value: 'contributor', label: 'Contributor' },
+  { value: 'careers', label: 'Career Interest' },
   { value: 'technology', label: 'Technology / Systems' },
   { value: 'innovation', label: 'Innovation / Entrepreneurship' },
   { value: 'other', label: 'Other' },

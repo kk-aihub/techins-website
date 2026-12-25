@@ -56,19 +56,19 @@ export function PrivacyPage() {
         {
           heading: 'Information Collected Through Forms',
           paragraphs: [
-            'When you submit an enquiry through the general Contact form or one of the audience-specific enquiry forms (Students, Schools and Institutions, Researchers and Professionals, or Organisations and Partners), the site collects the details you enter.',
+            'When you submit an enquiry through the general Contact form or an audience-specific or participation enquiry form, the site collects the details you enter.',
           ],
           bullets: [
-            'General Contact form: full name, email address, optional phone number, optional organisation or institution, enquiry type, subject, message, and an optional file attachment.',
+            'General Contact form: full name, email address, optional phone number, optional organisation or institution, enquiry type, subject, message, contact consent, and an optional file attachment on general and selected audience forms. Participation forms do not accept attachments.',
             'Audience-specific forms: contact details (name, email, optional/required phone, institution/organisation, role, location, website/profile links as entered), selections describing your interests or expertise, written responses, participation/format preferences, consent confirmation, and an optional file attachment.',
             'Forms also include a hidden anti-spam field (company_fax) that human visitors do not fill in; submissions with that field populated are discarded without being saved or emailed.',
-            'The page URL from which an audience-specific form is submitted is included inside the enquiry message text so the team knows the context of the request.',
+            'The source page path, enquiry category and (on updated forms) a randomly generated submission reference can be included in the enquiry message text so the team knows the context of the request.',
           ],
         },
         {
           heading: 'File Attachments',
           paragraphs: [
-            'Forms allow an optional file attachment up to 5 MB in supported formats (PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV, TXT, PNG, JPG, JPEG).',
+            'General and selected audience forms allow an optional file attachment up to 5 MB in supported formats (PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV, TXT, PNG, JPG, JPEG).',
             'When the Google Apps Script backend is active, attachments are uploaded to a Google Drive folder configured for TECHINS enquiries. When the backend endpoint is not configured and the form falls back to opening your email app, browsers cannot attach files automatically, so any selected file stays on your device unless you attach it to the email manually.',
           ],
         },
@@ -77,8 +77,8 @@ export function PrivacyPage() {
           bullets: [
             'Google Sheets: Once the Google Apps Script web app endpoint is configured, submitted enquiry details (including timestamp, name, email, phone, organisation, enquiry type, subject, message, attachment file name, and Drive file link) are appended as a row in a Google Sheet.',
             'Google Drive: Any attachment submitted through the active backend is stored in the configured Google Drive folder.',
-            'Email Notification: When the backend records an enquiry, it sends an email notification via Google Apps Script (MailApp) to techins.helpdesk@gmail.com with the enquiry details and a link to any stored attachment.',
-            'Email-App Fallback: While the backend endpoint is not configured, submitting a form opens your default email client addressed to techins.helpdesk@gmail.com with the subject and message pre-filled; nothing is stored by the website itself in that mode.',
+            'Email Notification: When the backend records an enquiry, it attempts to send an email notification via Google Apps Script (MailApp) to techins.helpdesk@gmail.com with the enquiry details and a link to any stored attachment.',
+            'Email-App Fallback: While the backend endpoint is not configured, submitting a form opens your default email client addressed to techins.helpdesk@gmail.com with the subject and message pre-filled; nothing is stored by the website itself in that mode. The visitor must send the draft manually.',
             'Retention period: [TO CONFIRM]. Access controls and internal handling procedures: [TO CONFIRM].',
           ],
         },
